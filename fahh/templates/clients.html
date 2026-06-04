@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Client Details - Finance App{% endblock %}
+
+{% block content %}
+  <div class="card ledger-card">
+    <h2>Page 3: Client details</h2>
+    <p style="margin-bottom: 18px; color: #4a5568;">This page shows a full client ledger plus per-person summaries in separate tables.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+      <a class="button" href="{{ url_for('download_excel') }}">Download Excel</a>
+      <a class="button" href="{{ url_for('download_pdf') }}">Download PDF</a>
+    </div>
+    <div class="summary-panel" style="padding: 18px;">
+      <div class="summary-item"><span>Total records</span><strong>{{ records|length }}</strong></div>
+      <div class="summary-item"><span>Total due</span><strong>${{ total_due }}</strong></div>
+      <div class="summary-item"><span>Total paid</span><strong>${{ total_paid }}</strong></div>
+      <div class="summary-item"><span>Pending due</span><strong>${{ total_pending }}</strong></div>
+    </div>
+  </div>
+
+  <div class="card ledger-card">
+    <h2>Per-person summary</h2>
+    <table class="wide-table ledger-lines">
+      <thead>
+        <tr>
+          <th>Client ID</th>
+          <th>Due</th>
+          <th>Paid</th>
+          <th>Pending</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client_id, summary in person_summary.items() %}
+          <tr>
+            <td><a href="{{ url_for('customer', client_id=client_id) }}">{{ client_id }}</a></td>
+            <td>${{ summary.due }}</td>
+            <td>${{ summary.paid }}</td>
+            <td>${{ summary.pending }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">No client records available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card ledger-card">
+    <h2>Client ledger</h2>
+    <table class="wide-table ledger-lines">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Client ID</th>
+          <th>Date</th>
+          <th>Month</th>
+          <th>Due</th>
+          <th>Payment</th>
+          <th>Pending</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# Show one aggregated row per client to avoid repeated client IDs #}
+        {% for record in clients %}
+          <tr>
+            <td>{{ record.id }}</td>
+            <td><a href="{{ url_for('customer', client_id=record.client_id) }}">{{ record.client_id }}</a></td>
+            <td>{{ record.transaction_date }}</td>
+            <td>{{ record.month }}</td>
+            <td>${{ record.due_amount }}</td>
+            <td>${{ record.payment_amount }}</td>
+            <td>${{ record.pending }}</td>
+            <td>{{ record.notes }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

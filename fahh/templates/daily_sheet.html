@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Monthly Register - Page 3{% endblock %}
+
+{% block content %}
+  <div class="card ledger-card">
+    <div style="background: rgba(255,255,255,0.92); padding:14px; border-radius:8px;">
+      <h2>Page 3: Monthly Register</h2>
+      <p style="margin-bottom: 12px; color: #4a5568;">This page shows the monthly register template for daily collection and entry.</p>
+
+      <form method="post" action="{{ url_for('daily_sheet') }}">
+      <div class="form-group">
+        <label for="transaction_date">Date</label>
+        <input type="date" id="transaction_date" name="transaction_date" value="{{ date }}">
+      </div>
+
+      <div class="form-group">
+        <label for="client_id">Client ID</label>
+        <input type="text" id="client_id" name="client_id" required>
+      </div>
+
+      <div class="form-group">
+        <label for="due_amount">Due Amount</label>
+        <input type="number" step="0.01" id="due_amount" name="due_amount" placeholder="0.00">
+      </div>
+
+      <div class="form-group">
+        <label for="month">Month (YYYY-MM)</label>
+        <input type="month" id="month" name="month" value="{{ date[:7] if date }}">
+      </div>
+
+      <div class="form-group">
+        <label for="payment_amount">Payment Amount</label>
+        <input type="number" step="0.01" id="payment_amount" name="payment_amount" placeholder="0.00">
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="2"></textarea>
+      </div>
+
+        <button class="button" type="submit">Add Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card ledger-card">
+    <h2>Entries for {{ date }}</h2>
+    <table class="wide-table ledger-lines">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Client ID</th>
+          <th>Date</th>
+          <th>Month</th>
+          <th>Due</th>
+          <th>Payment</th>
+          <th>Pending</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td><a href="{{ url_for('customer', client_id=r.client_id) }}">{{ r.client_id }}</a></td>
+            <td>{{ r.transaction_date }}</td>
+            <td>{{ r.month }}</td>
+            <td>${{ r.due_amount }}</td>
+            <td>${{ r.payment_amount }}</td>
+            <td>${{ r.due_amount - r.payment_amount }}</td>
+            <td>{{ r.notes }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No entries for this date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card ledger-card" style="padding:18px;">
+    <h2>Monthly Register for {{ month }}</h2>
+    <p style="margin-bottom: 12px; color: #4a5568;">This register is generated automatically from the client finance details for the selected month.</p>
+
+    <div class="container-fluid mt-3">
+      <form method="get" action="{{ url_for('daily_sheet') }}" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:18px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="month_select">Select Month</label>
+          <input type="month" id="month_select" name="month" value="{{ month }}" style="width:180px;">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>&nbsp;</label>
+          <button class="button" type="submit" style="display:block;">Load Month</button>
+        </div>
+      </form>
+
+      <div style="overflow-x:auto;">
+        <table class="table table-bordered table-sm" style="width:100%; border-collapse:collapse; min-width:1300px;">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Customer No</th>
+              <th>Name</th>
+              <th>Loan</th>
+              {% for day in range(1, 32) %}
+                <th>{{ day }}</th>
+              {% endfor %}
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in auto_register_rows %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ row.customer_no }}</td>
+                <td>{{ row.name }}</td>
+                <td>${{ row.loan_amount }}</td>
+                {% for day in range(1, 32) %}
+                  <td>{{ row['day' ~ day] }}</td>
+                {% endfor %}
+                <td>{{ row.total }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="35">No monthly register rows available for this month.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button id="download-monthly-register" class="btn btn-success button" type="button" data-url="{{ url_for('download_monthly_register') }}" onclick="downloadMonthlyTemplate()">Download Monthly Register Excel</button>
+    </div>
+  </div>
+
+  <script>
+    function downloadMonthlyTemplate() {
+      const params = new URLSearchParams(window.location.search);
+      const button = document.getElementById('download-monthly-register');
+      const downloadUrl = button.dataset.url;
+      window.location = downloadUrl + '?' + params.toString();
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Finance App{% endblock %}
+
+{% block content %}
+  <div class="page-grid">
+    <div class="card ledger-card">
+      <h2>Calendar & quick actions</h2>
+      <p>Select a month to review due and payment activity on the calendar page.</p>
+      <form method="get" action="{{ url_for('calendar') }}">
+        <div class="form-group">
+          <label for="month">Month</label>
+          <input id="month" name="month" type="month" value="" required />
+        </div>
+        <button class="button" type="submit">Open Month</button>
+      </form>
+      <div style="margin-top: 18px; display:flex; gap: 12px; flex-wrap:wrap;">
+        <a class="button" href="{{ url_for('download_excel') }}">Download Excel</a>
+        <a class="button" href="{{ url_for('download_pdf') }}">Download PDF</a>
+        <a class="button button-secondary" href="{{ url_for('dues') }}">Client Dues</a>
+      </div>
+    </div>
+
+    <div class="card summary-panel ledger-card">
+      <h2>Current totals</h2>
+      <div class="summary-item"><span>Total due</span><strong>${{ total_due }}</strong></div>
+      <div class="summary-item"><span>Total paid</span><strong>${{ total_paid }}</strong></div>
+      <div class="summary-item"><span>Pending due</span><strong>${{ total_pending }}</strong></div>
+      <div class="summary-item"><span>Paying due amount</span><strong>${{ total_pending }}</strong></div>
+      <div style="margin-top: 20px; font-size: 0.95rem; color: #4a5568;">Click a client ID below to view per-person details and ledger-style transaction history.</div>
+    </div>
+  </div>
+
+  <div class="card ledger-card">
+    <h2>Client summary</h2>
+    <table class="wide-table ledger-lines">
+      <thead>
+        <tr>
+          <th>Client ID</th>
+          <th>Due</th>
+          <th>Paid</th>
+          <th>Pending</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for client_id, summary in person_summary.items() %}
+          <tr>
+            <td><a href="{{ url_for('customer', client_id=client_id) }}">{{ client_id }}</a></td>
+            <td>${{ summary.due }}</td>
+            <td>${{ summary.paid }}</td>
+            <td>${{ summary.pending }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card ledger-card">
+    <h2>All records</h2>
+    <table class="wide-table ledger-lines">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Client ID</th>
+          <th>Date</th>
+          <th>Month</th>
+          <th>Due</th>
+          <th>Payment</th>
+          <th>Pending</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <td>{{ record.id }}</td>
+            <td><a href="{{ url_for('customer', client_id=record.client_id) }}">{{ record.client_id }}</a></td>
+            <td>{{ record.transaction_date }}</td>
+            <td>{{ record.month }}</td>
+            <td>${{ record.due_amount }}</td>
+            <td>${{ record.payment_amount }}</td>
+            <td>${{ record.due_amount - record.payment_amount }}</td>
+            <td>{{ record.notes }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
